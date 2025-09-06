@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ミッション・ハングル - 韓国語学習RPG</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Noto+Sans+JP:wght@300;400;500;700&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div id="loadingScreen" class="loading-screen">
+        <div class="loading-content">
+            <div class="loading-spinner"></div>
+            <h2>ミッション・ハングル</h2>
+            <p>Loading...</p>
+        </div>
+    </div>
+
+    <!-- Main Game Container -->
+    <div id="gameContainer" class="game-container hidden">
+        <!-- Header with Settings -->
+        <header class="game-header">
+            <div class="header-left">
+                <h1 class="game-title">
+                    <i class="fas fa-shield-alt"></i>
+                    ミッション・ハングル
+                </h1>
+            </div>
+            <div class="header-right">
+                <button id="settingsBtn" class="settings-btn" title="設定">
+                    <i class="fas fa-cog"></i>
+                </button>
+                <button id="audioToggle" class="audio-toggle" title="音声オン/オフ">
+                    <i class="fas fa-volume-up"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- Mini Map (Top) -->
+        <section class="minimap-container">
+            <div class="minimap">
+                <div class="map-node" id="node-village" data-location="village">
+                    <i class="fas fa-home"></i>
+                    <span>村</span>
+                </div>
+                <div class="map-connection"></div>
+                <div class="map-node" id="node-market" data-location="market">
+                    <i class="fas fa-store"></i>
+                    <span>市場</span>
+                </div>
+                <div class="map-connection"></div>
+                <div class="map-node" id="node-cafe" data-location="cafe">
+                    <i class="fas fa-coffee"></i>
+                    <span>カフェ</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Scene Card (Center) -->
+            <section class="scene-container">
+                <div class="scene-card">
+                    <div class="scene-background" id="sceneBackground"></div>
+                    <div class="scene-content">
+                        <!-- NPC Portrait -->
+                        <div class="npc-container" id="npcContainer">
+                            <div class="npc-portrait" id="npcPortrait">
+                                <img id="npcImage" src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgdmlld0JveD0iMCAwIDEwMCAxMDAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIiBmaWxsPSIjNzRjMGZjIiBvcGFjaXR5PSIwLjMiLz4KPGF1bnQgeD0iNTAiIHk9IjU1IiBmaWxsPSIjZmZmIiBmb250LWZhbWlseT0iQXJpYWwiIGZvbnQtc2l6ZT0iMTQiIGZvbnQtd2VpZ2h0PSJib2xkIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5OUEMBPC90ZXh0Pgo8L3N2Zz4K" alt="NPC">
+                            </div>
+                            <div class="npc-nameplate" id="npcName">NPC</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Status HUD (Right) -->
+            <aside class="status-hud">
+                <div class="hud-section player-level">
+                    <h3><i class="fas fa-user"></i> レベル <span id="playerLevel">1</span></h3>
+                    <div class="xp-bar-container">
+                        <div class="xp-bar">
+                            <div class="xp-fill" id="xpFill" style="width: 0%"></div>
+                        </div>
+                        <span class="xp-text"><span id="currentXP">0</span> / <span id="nextLevelXP">100</span> XP</span>
+                    </div>
+                </div>
+
+                <div class="hud-section stats-section">
+                    <h3><i class="fas fa-chart-bar"></i> スキル</h3>
+                    <div class="stats-grid">
+                        <div class="stat-item">
+                            <span class="stat-label">말하기</span>
+                            <span class="stat-value" id="speakingStat">1</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">듣기</span>
+                            <span class="stat-value" id="listeningStat">1</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">읽기</span>
+                            <span class="stat-value" id="readingStat">1</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">쓰기</span>
+                            <span class="stat-value" id="writingStat">1</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">어휘</span>
+                            <span class="stat-value" id="vocabularyStat">1</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">발음</span>
+                            <span class="stat-value" id="pronunciationStat">1</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="hud-section badges-section">
+                    <h3><i class="fas fa-trophy"></i> バッジ</h3>
+                    <div class="badges-grid" id="badgesGrid">
+                        <!-- Badges will be dynamically added -->
+                    </div>
+                </div>
+            </aside>
+        </main>
+
+        <!-- Conversation Window (Bottom) -->
+        <section class="conversation-container">
+            <div class="conversation-window">
+                <div class="conversation-content" id="conversationContent">
+                    <!-- Messages will be dynamically added -->
+                </div>
+                
+                <!-- Input Area -->
+                <div class="input-area" id="inputArea">
+                    <div class="input-controls">
+                        <div class="input-wrapper">
+                            <input type="text" id="userInput" class="user-input" placeholder="韓国語で答えてください..." maxlength="200">
+                            <div class="audio-controls">
+                                <button id="ttsBtn" class="audio-btn" title="読み上げ">
+                                    <i class="fas fa-volume-up"></i>
+                                </button>
+                                <button id="speechBtn" class="audio-btn" title="音声入力">
+                                    <i class="fas fa-microphone"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <button id="submitBtn" class="submit-btn">
+                            <i class="fas fa-paper-plane"></i>
+                        </button>
+                    </div>
+                    
+                    <!-- Language Toggle -->
+                    <div class="language-toggle">
+                        <button id="langToggle" class="toggle-btn">
+                            <i class="fas fa-language"></i>
+                            <span id="langToggleText">日本語訳を表示</span>
+                        </button>
+                        <button id="hintToggle" class="toggle-btn">
+                            <i class="fas fa-lightbulb"></i>
+                            <span>ヒントを表示</span>
+                        </button>
+                    </div>
+
+                    <!-- Hint Area -->
+                    <div class="hint-area hidden" id="hintArea">
+                        <div class="hint-content" id="hintContent">
+                            <!-- Hints will be displayed here -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Navigation Controls -->
+                <div class="nav-controls">
+                    <button id="prevBtn" class="nav-btn" disabled>
+                        <i class="fas fa-chevron-left"></i>
+                        前へ
+                    </button>
+                    <button id="nextBtn" class="nav-btn">
+                        次へ
+                        <i class="fas fa-chevron-right"></i>
+                    </button>
+                    <button id="mapBtn" class="nav-btn map-btn">
+                        <i class="fas fa-map"></i>
+                        マップ
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Experience Bar (Bottom Center) -->
+        <div class="global-xp-bar">
+            <div class="xp-bar-global">
+                <div class="xp-fill-global" id="xpFillGlobal" style="width: 0%"></div>
+                <span class="xp-label">EXP</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div id="toastContainer" class="toast-container"></div>
+
+    <!-- Settings Modal -->
+    <div id="settingsModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>設定</h3>
+                <button id="closeSettings" class="close-btn">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="setting-group">
+                    <label for="fontSizeSelect">文字サイズ</label>
+                    <select id="fontSizeSelect">
+                        <option value="normal">標準</option>
+                        <option value="large">大</option>
+                    </select>
+                </div>
+                <div class="setting-group">
+                    <label for="themeSelect">テーマ</label>
+                    <select id="themeSelect">
+                        <option value="dark">ダーク</option>
+                        <option value="light">ライト</option>
+                    </select>
+                </div>
+                <div class="setting-group">
+                    <label>
+                        <input type="checkbox" id="autoProgressCheckbox"> 
+                        自動進行
+                    </label>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Level Up Modal -->
+    <div id="levelUpModal" class="modal level-up-modal hidden">
+        <div class="modal-content">
+            <div class="level-up-content">
+                <div class="level-up-icon">
+                    <i class="fas fa-star"></i>
+                </div>
+                <h2>LEVEL UP!</h2>
+                <p>レベル <span id="newLevel">2</span> に上がりました！</p>
+                <button id="closeLevelUp" class="level-up-btn">続ける</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="missions.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
