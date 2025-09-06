@@ -20,14 +20,20 @@ class MissionHangul {
     // Initialize the game
     async init() {
         try {
+            // Initialize UI elements first
+            this.initElements();
+            
+            // Check if all required elements are found
+            if (!this.elements.loadingScreen || !this.elements.gameContainer) {
+                console.error('Required DOM elements not found');
+                return;
+            }
+            
             // Show loading screen
             this.showLoadingScreen();
             
             // Initialize audio context
             this.initAudioContext();
-            
-            // Initialize UI elements
-            this.initElements();
             
             // Load or create game state
             this.gameState = GAME_STATE.load();
@@ -51,7 +57,13 @@ class MissionHangul {
             
         } catch (error) {
             console.error('Failed to initialize game:', error);
-            this.showError('ゲームの初期化に失敗しました。');
+            console.error('Error details:', error.stack);
+            // Fallback error display
+            document.body.innerHTML = `<div style="padding: 20px; color: red; text-align: center;">
+                <h2>ゲームの初期化に失敗しました</h2>
+                <p>ページを再読み込みしてください。</p>
+                <p>Error: ${error.message}</p>
+            </div>`;
         }
     }
     
@@ -68,75 +80,83 @@ class MissionHangul {
     
     // Initialize UI elements
     initElements() {
+        const getElementById = (id) => {
+            const element = document.getElementById(id);
+            if (!element) {
+                console.warn(`Element with id '${id}' not found`);
+            }
+            return element;
+        };
+        
         this.elements = {
-            loadingScreen: document.getElementById('loadingScreen'),
-            gameContainer: document.getElementById('gameContainer'),
+            loadingScreen: getElementById('loadingScreen'),
+            gameContainer: getElementById('gameContainer'),
             
             // Map
             mapNodes: document.querySelectorAll('.map-node'),
             
             // Scene
-            sceneBackground: document.getElementById('sceneBackground'),
-            npcContainer: document.getElementById('npcContainer'),
-            npcPortrait: document.getElementById('npcPortrait'),
-            npcImage: document.getElementById('npcImage'),
-            npcName: document.getElementById('npcName'),
+            sceneBackground: getElementById('sceneBackground'),
+            npcContainer: getElementById('npcContainer'),
+            npcPortrait: getElementById('npcPortrait'),
+            npcImage: getElementById('npcImage'),
+            npcName: getElementById('npcName'),
             
             // Status HUD
-            playerLevel: document.getElementById('playerLevel'),
-            currentXP: document.getElementById('currentXP'),
-            nextLevelXP: document.getElementById('nextLevelXP'),
-            xpFill: document.getElementById('xpFill'),
-            xpFillGlobal: document.getElementById('xpFillGlobal'),
+            playerLevel: getElementById('playerLevel'),
+            currentXP: getElementById('currentXP'),
+            nextLevelXP: getElementById('nextLevelXP'),
+            xpFill: getElementById('xpFill'),
+            xpFillGlobal: getElementById('xpFillGlobal'),
             
             // Stats
-            speakingStat: document.getElementById('speakingStat'),
-            listeningStat: document.getElementById('listeningStat'),
-            readingStat: document.getElementById('readingStat'),
-            writingStat: document.getElementById('writingStat'),
-            vocabularyStat: document.getElementById('vocabularyStat'),
-            pronunciationStat: document.getElementById('pronunciationStat'),
+            speakingStat: getElementById('speakingStat'),
+            listeningStat: getElementById('listeningStat'),
+            readingStat: getElementById('readingStat'),
+            writingStat: getElementById('writingStat'),
+            vocabularyStat: getElementById('vocabularyStat'),
+            pronunciationStat: getElementById('pronunciationStat'),
             
             // Badges
-            badgesGrid: document.getElementById('badgesGrid'),
+            badgesGrid: getElementById('badgesGrid'),
             
             // Conversation
-            conversationContent: document.getElementById('conversationContent'),
-            userInput: document.getElementById('userInput'),
-            submitBtn: document.getElementById('submitBtn'),
+            conversationContent: getElementById('conversationContent'),
+            userInput: getElementById('userInput'),
+            submitBtn: getElementById('submitBtn'),
             
             // Audio controls
-            ttsBtn: document.getElementById('ttsBtn'),
-            speechBtn: document.getElementById('speechBtn'),
-            audioToggle: document.getElementById('audioToggle'),
+            ttsBtn: getElementById('ttsBtn'),
+            speechBtn: getElementById('speechBtn'),
+            audioToggle: getElementById('audioToggle'),
             
             // Language controls
-            langToggle: document.getElementById('langToggle'),
-            langToggleText: document.getElementById('langToggleText'),
-            hintToggle: document.getElementById('hintToggle'),
-            hintArea: document.getElementById('hintArea'),
-            hintContent: document.getElementById('hintContent'),
+            langToggle: getElementById('langToggle'),
+            langToggleText: getElementById('langToggleText'),
+            hintToggle: getElementById('hintToggle'),
+            hintArea: getElementById('hintArea'),
+            hintContent: getElementById('hintContent'),
             
             // Navigation
-            prevBtn: document.getElementById('prevBtn'),
-            nextBtn: document.getElementById('nextBtn'),
-            mapBtn: document.getElementById('mapBtn'),
+            prevBtn: getElementById('prevBtn'),
+            nextBtn: getElementById('nextBtn'),
+            mapBtn: getElementById('mapBtn'),
             
             // Modals
-            settingsModal: document.getElementById('settingsModal'),
-            settingsBtn: document.getElementById('settingsBtn'),
-            closeSettings: document.getElementById('closeSettings'),
-            levelUpModal: document.getElementById('levelUpModal'),
-            newLevel: document.getElementById('newLevel'),
-            closeLevelUp: document.getElementById('closeLevelUp'),
+            settingsModal: getElementById('settingsModal'),
+            settingsBtn: getElementById('settingsBtn'),
+            closeSettings: getElementById('closeSettings'),
+            levelUpModal: getElementById('levelUpModal'),
+            newLevel: getElementById('newLevel'),
+            closeLevelUp: getElementById('closeLevelUp'),
             
             // Settings
-            fontSizeSelect: document.getElementById('fontSizeSelect'),
-            themeSelect: document.getElementById('themeSelect'),
-            autoProgressCheckbox: document.getElementById('autoProgressCheckbox'),
+            fontSizeSelect: getElementById('fontSizeSelect'),
+            themeSelect: getElementById('themeSelect'),
+            autoProgressCheckbox: getElementById('autoProgressCheckbox'),
             
             // Toast container
-            toastContainer: document.getElementById('toastContainer')
+            toastContainer: getElementById('toastContainer')
         };
     }
     
@@ -173,84 +193,93 @@ class MissionHangul {
     
     // Set up event listeners
     setupEventListeners() {
+        // Helper function to safely add event listeners
+        const addListener = (element, event, handler) => {
+            if (element) {
+                element.addEventListener(event, handler);
+            }
+        };
+        
         // Map navigation
-        this.elements.mapNodes.forEach(node => {
-            node.addEventListener('click', (e) => {
-                const location = e.currentTarget.dataset.location;
-                this.navigateToLocation(location);
+        if (this.elements.mapNodes) {
+            this.elements.mapNodes.forEach(node => {
+                node.addEventListener('click', (e) => {
+                    const location = e.currentTarget.dataset.location;
+                    this.navigateToLocation(location);
+                });
             });
-        });
+        }
         
         // Input handling
-        this.elements.userInput.addEventListener('keydown', (e) => {
+        addListener(this.elements.userInput, 'keydown', (e) => {
             if (e.key === 'Enter') {
                 this.submitAnswer();
             }
         });
         
-        this.elements.submitBtn.addEventListener('click', () => {
+        addListener(this.elements.submitBtn, 'click', () => {
             this.submitAnswer();
         });
         
         // Audio controls
-        this.elements.ttsBtn.addEventListener('click', () => {
+        addListener(this.elements.ttsBtn, 'click', () => {
             this.speakCurrentMessage();
         });
         
-        this.elements.speechBtn.addEventListener('click', () => {
+        addListener(this.elements.speechBtn, 'click', () => {
             this.toggleSpeechRecognition();
         });
         
-        this.elements.audioToggle.addEventListener('click', () => {
+        addListener(this.elements.audioToggle, 'click', () => {
             this.toggleAudio();
         });
         
         // Language controls
-        this.elements.langToggle.addEventListener('click', () => {
+        addListener(this.elements.langToggle, 'click', () => {
             this.toggleJapaneseTranslation();
         });
         
-        this.elements.hintToggle.addEventListener('click', () => {
+        addListener(this.elements.hintToggle, 'click', () => {
             this.toggleHints();
         });
         
         // Navigation controls
-        this.elements.prevBtn.addEventListener('click', () => {
+        addListener(this.elements.prevBtn, 'click', () => {
             this.goToPreviousMission();
         });
         
-        this.elements.nextBtn.addEventListener('click', () => {
+        addListener(this.elements.nextBtn, 'click', () => {
             this.goToNextMission();
         });
         
-        this.elements.mapBtn.addEventListener('click', () => {
+        addListener(this.elements.mapBtn, 'click', () => {
             this.showMapSelection();
         });
         
         // Settings modal
-        this.elements.settingsBtn.addEventListener('click', () => {
+        addListener(this.elements.settingsBtn, 'click', () => {
             this.showSettings();
         });
         
-        this.elements.closeSettings.addEventListener('click', () => {
+        addListener(this.elements.closeSettings, 'click', () => {
             this.hideSettings();
         });
         
         // Level up modal
-        this.elements.closeLevelUp.addEventListener('click', () => {
+        addListener(this.elements.closeLevelUp, 'click', () => {
             this.hideLevelUpModal();
         });
         
         // Settings controls
-        this.elements.fontSizeSelect.addEventListener('change', (e) => {
+        addListener(this.elements.fontSizeSelect, 'change', (e) => {
             this.changeFontSize(e.target.value);
         });
         
-        this.elements.themeSelect.addEventListener('change', (e) => {
+        addListener(this.elements.themeSelect, 'change', (e) => {
             this.changeTheme(e.target.value);
         });
         
-        this.elements.autoProgressCheckbox.addEventListener('change', (e) => {
+        addListener(this.elements.autoProgressCheckbox, 'change', (e) => {
             this.toggleAutoProgress(e.target.checked);
         });
         
@@ -270,13 +299,13 @@ class MissionHangul {
         });
         
         // Close modals when clicking outside
-        this.elements.settingsModal.addEventListener('click', (e) => {
+        addListener(this.elements.settingsModal, 'click', (e) => {
             if (e.target === this.elements.settingsModal) {
                 this.hideSettings();
             }
         });
         
-        this.elements.levelUpModal.addEventListener('click', (e) => {
+        addListener(this.elements.levelUpModal, 'click', (e) => {
             if (e.target === this.elements.levelUpModal) {
                 this.hideLevelUpModal();
             }
