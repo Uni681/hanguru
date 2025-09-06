@@ -40,7 +40,7 @@
 
 ## URL
 - **開発版**: https://3000-i8gbhs973tka2u4wwq7aa-6532622b.e2b.dev
-- **GitHub**: （未設定）
+- **GitHub**: https://github.com/Uni681/hanguru
 
 ## 現在実装されているミッション
 
